@@ -215,23 +215,19 @@ export const projects: ProjectItem[] = [
     id: 'zed-dual-agent',
     title: 'zed-dual-agent',
     summary:
-      'Persistent Windows Named-Pipe daemon linking OpenAI Codex and Google Antigravity inside Zed so I could stop cold-starting CLIs or copy-pasting diffs. Tested on 6 late-2026 Python library bug-fix PRs across 18 runs with git history and web access stripped: mandatory two-model review tied Codex solo (6/6, p = 1.0) at 3.09x the uncached token cost while curbing Antigravity solo’s larger edits (28.8 vs. 91.8 avg diff lines).',
-    highlights: [
-      'Windows Named Pipes + Win32 CreateProcessW',
-      '42/42 mock-CLI IPC tests',
-      '18 leak-free runs (pytest, urllib3, black, starlette, packaging)'
-    ],
+      'Windows Named-Pipe daemon linking OpenAI Codex and Google Antigravity inside Zed. Across 18 leak-free Python PR runs, mandatory two-model review tied Codex solo (6/6) at 3.09× the uncached token cost.',
     category: 'personal',
     categoryLabel: 'Systems Tool & Empirical Benchmark',
     year: '2026',
-    url: 'https://github.com/lolyup/zed-dual-agent',
-    caseStudyUrl: '/work/zed-dual-agent',
-    caseStudyLabel: 'Explore 6-PR benchmark & IPC notes',
+    url: '/work/zed-dual-agent',
+    internalLink: true,
+    caseStudyUrl: 'https://github.com/lolyup/zed-dual-agent',
+    caseStudyLabel: 'View source on GitHub',
     featuredDefault: true,
     toplineLeft: 'Windows IPC · Multi-Agent Eval',
     toplineRight: '2026',
-    caption: 'github.com/lolyup/zed-dual-agent',
-    cta: 'View repo & results →',
+    caption: '6 Python PRs · 18 leak-free runs',
+    cta: 'Open benchmark →',
     metric: {
       value: '3.09×',
       label: 'tokens for 6/6 tie vs. solo',
@@ -241,7 +237,7 @@ export const projects: ProjectItem[] = [
     },
     resumeDescription:
       'Windows Named-Pipe daemon connecting Codex and Antigravity in Zed (42/42 mock IPC tests), paired with a 3-arm benchmark on 6 late-2026 Python PRs (18 leak-free runs) where mandatory two-model review tied Codex solo (6/6) at 3.09x uncached token cost.',
-    resumeLinkLabel: 'github.com/lolyup/zed-dual-agent'
+    resumeLinkLabel: 'Open 6-PR benchmark explorer'
   },
   {
     id: 'study',

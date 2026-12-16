@@ -137,7 +137,7 @@ const bugPostmortems = [
             <strong>Ceiling &amp; timing note:</strong> Because <code>codex-solo</code> hit 6/6 on its own, no multi-agent wrapper could beat it on pass rate here. <code>codex-solo</code> also finished faster than <code>dual-agent</code> on 3 of the 5 non-timeout tasks (96.6s vs. 140.1s, 341.1s vs. 402.1s, 452.1s vs. 513.5s), so the small 6-task median gap (311.0s vs. 330.2s) is noise, not a speedup. When a process hits the 600s timeout before emitting its final usage packet, its token total is omitted rather than estimated.
           </p>
 
-          <details class="roster-drawer zed-table-drawer">
+          <details class="zed-table-drawer">
             <summary>Inspect all 18 raw runs (accessible data table)</summary>
             <div class="db-table-wrap zed-table-wrap">
               <table class="db-table zed-num">

@@ -64,7 +64,15 @@ import { leadership, profile, projects, researchItems } from '../data/portfolio'
         <p>{project.resumeDescription}</p>
         <div class="resume-links">
           <a href={project.url} target={!project.internalLink ? '_blank' : undefined} rel={!project.internalLink ? 'noopener noreferrer' : undefined}>{project.resumeLinkLabel}</a>
-          {project.caseStudyUrl && <a href={project.caseStudyUrl}>{project.caseStudyLabel}</a>}
+          {project.caseStudyUrl && (
+            <a
+              href={project.caseStudyUrl}
+              target={/^https?:\/\//.test(project.caseStudyUrl) ? '_blank' : undefined}
+              rel={/^https?:\/\//.test(project.caseStudyUrl) ? 'noopener noreferrer' : undefined}
+            >
+              {project.caseStudyLabel}
+            </a>
+          )}
         </div>
       </article>
     ))}

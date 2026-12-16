@@ -10,6 +10,7 @@ const artClasses = `project-art ${project.id === 'study' ? 'study-art' : `${proj
 const articleClasses = `${project.featuredDefault ? 'project project-featured' : 'project'}${project.category === 'research' ? ' project-research' : ''}`;
 const typeLine = project.year ? `${project.categoryLabel} · ${project.year}` : project.categoryLabel;
 const isExternal = !project.internalLink;
+const isCaseExternal = Boolean(project.caseStudyUrl && /^https?:\/\//.test(project.caseStudyUrl));
 ---
 
 <article class={articleClasses} id={`project-${project.id}`} data-category={project.category}>
@@ -86,15 +87,35 @@ const isExternal = !project.internalLink;
     {project.id === 'zed-dual-agent' && (
       <>
         <div class="cover-title zed-cover-title" aria-hidden="true">ZED DUAL<br>AGENT<span>.</span></div>
-        <svg class="zed-pipe-sigil" viewBox="0 0 460 300" aria-hidden="true">
-          <rect class="zed-node" x="34" y="88" width="94" height="124" rx="12" />
-          <rect class="zed-node" x="332" y="88" width="94" height="124" rx="12" />
-          <line class="zed-lane zed-lane-req" x1="128" y1="126" x2="332" y2="126" />
-          <line class="zed-lane zed-lane-res" x1="332" y1="174" x2="128" y2="174" />
-          <circle class="zed-packet zed-packet-req" cx="206" cy="126" r="6" />
-          <circle class="zed-packet zed-packet-res" cx="254" cy="174" r="6" />
-          <circle class="zed-port" cx="81" cy="150" r="16" />
-          <circle class="zed-port zed-port-warm" cx="379" cy="150" r="16" />
+        <svg class="zed-bench-sigil" viewBox="0 0 460 320" aria-hidden="true">
+          <line class="zed-grid-line" x1="36" y1="268" x2="432" y2="268" />
+          <line class="zed-grid-line zed-grid-mid" x1="36" y1="164" x2="432" y2="164" />
+          <line class="zed-ceiling-line" x1="36" y1="60" x2="432" y2="60" />
+          <g class="zed-pair">
+            <rect class="zed-bar-solo" x="56" y="256" width="18" height="12" rx="3" />
+            <rect class="zed-bar-dual" x="78" y="175" width="18" height="93" rx="3" />
+          </g>
+          <g class="zed-pair">
+            <rect class="zed-bar-solo" x="132" y="241" width="18" height="27" rx="3" />
+            <rect class="zed-bar-dual" x="154" y="201" width="18" height="67" rx="3" />
+          </g>
+          <g class="zed-pair">
+            <rect class="zed-bar-solo" x="208" y="234" width="18" height="34" rx="3" />
+            <rect class="zed-bar-dual" x="230" y="154" width="18" height="114" rx="3" />
+          </g>
+          <g class="zed-pair">
+            <rect class="zed-bar-solo" x="284" y="214" width="18" height="54" rx="3" />
+            <rect class="zed-bar-dual" x="306" y="99" width="18" height="169" rx="3" />
+          </g>
+          <g class="zed-pair">
+            <rect class="zed-bar-solo" x="360" y="185" width="18" height="83" rx="3" />
+            <rect class="zed-bar-dual" x="382" y="60" width="18" height="208" rx="3" />
+          </g>
+          <circle class="zed-cap" cx="87" cy="60" r="4" />
+          <circle class="zed-cap" cx="163" cy="60" r="4" />
+          <circle class="zed-cap" cx="239" cy="60" r="4" />
+          <circle class="zed-cap" cx="315" cy="60" r="4" />
+          <circle class="zed-cap" cx="391" cy="60" r="4" />
         </svg>
       </>
     )}
@@ -213,9 +234,14 @@ const isExternal = !project.internalLink;
     </div>
     {project.caseStudyUrl && (
       <div class="project-case-cta">
-        <a class="case-pill" href={project.caseStudyUrl}>
+        <a
+          class="case-pill"
+          href={project.caseStudyUrl}
+          target={isCaseExternal ? '_blank' : undefined}
+          rel={isCaseExternal ? 'noopener noreferrer' : undefined}
+        >
           <span>{project.caseStudyLabel}</span>
-          <span class="case-pill-arrow" aria-hidden="true">→</span>
+          <span class="case-pill-arrow" aria-hidden="true">{isCaseExternal ? '↗' : '→'}</span>
         </a>
       </div>
     )}
