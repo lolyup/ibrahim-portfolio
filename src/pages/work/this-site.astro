@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MobileBar from '../../components/MobileBar.astro';
+import { profile } from '../../data/portfolio';
+
+const metrics = [
+  { value: '<0.3 ms', label: 'Voronoi frame solve', note: 'Exact Sutherland-Hodgman polygon clipping per frame in plain TypeScript' },
+  { value: '~10 kB', label: 'Gzipped home JS', note: 'Zero geometry, UI, or animation libraries shipped to the browser' },
+  { value: '0', label: 'External font calls', note: 'Self-hosted Bricolage Grotesque WOFF2 subsets + static Astro HTML' },
+  { value: '2D HiDPI', label: 'Crisp vector canvas', note: 'Sharp 1 px hairlines at Retina DPR with no GPU shader driver quirks' }
+];
+
+const engineeringDecisions = [
+  {
+    title: 'Exact Voronoi clipping tied to my optimization research',
+    detail:
+      'Instead of a generic particle wave, the hero runs a live Voronoi site-selection diagram inspired by my Lahore-Kasur Basic Health Unit paper. Each cell is clipped exactly with Sutherland-Hodgman half-plane intersections in under a third of a millisecond, with zero external geometry libraries.'
+  },
+  {
+    title: 'Live minimax bottleneck detection',
+    detail:
+      'Every frame assigns settlement points to their nearest facility and highlights the single longest travel link across the map. In the playground below, pressing Snap to minimax optimum runs a coarse-to-fine 2D grid search in the browser to place the candidate site where worst-case distance drops lowest.'
+  },
+  {
+    title: 'Batched FLIP filtering and zero-thrash layout',
+    detail:
+      'Category filters measure every card in one read pass before toggling visibility, then animate cards into place with the Web Animations API. Scroll positions cache outside requestAnimationFrame, and overflow-x: clip keeps mobile sticky controls free of horizontal sidescrolling.'
+  }
+];
+
+const stackLayers = [
+  {
+    area: 'Geometry',
+    stack: 'Sutherland-Hodgman Clipping · HiDPI Canvas · Minimax Search',
+    title: 'Library-free Voronoi coverage solver',
+    body: 'Each facility polygon starts as the viewport bounding box and clips against the perpendicular bisector of every neighbor. The hero tracks both desktop pointers and passive mobile touch events so dragging ripples the coverage zones without blocking vertical page scroll.'
+  },
+  {
+    area: 'Architecture',
+    stack: 'Astro 5 · Strict TypeScript · ClientRouter',
+    title: 'Single typed data file to static routes',
+    body: 'Projects, leadership notes, and research links live in one TypeScript file and compile into static HTML across /, /work/this-site, /work/frolympics-system, and /resume. Astro View Transitions handle navigation without full reloads, and a build hook mirrors /resume/index.html to /resume.html.'
+  },
+  {
+    area: 'Delivery',
+    stack: 'Self-hosted WOFF2 · @media print · Firebase Hosting',
+    title: 'Local fonts, print CSS, and edge caching',
+    body: 'Bricolage Grotesque ships locally as Latin and Latin-ext WOFF2 subsets with zero third-party requests. The resume route carries a dedicated A4 print stylesheet, and Firebase Hosting serves hashed /_astro/* bundles with immutable cache headers.'
+  }
+];
+---
+
+<BaseLayout
+  title={`How This Site Works | ${profile.name}`}
+  description="Interactive Voronoi site-selection minimax solver and technical breakdown of how ibrahimharoon.web.app is built in Astro and TypeScript."
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Header />
+
+  <main id="main" class="case-main">
+    <section class="case-hero wrap">
+      <a class="case-back" href="/#work"><span aria-hidden="true">←</span> Back to selected work</a>
+      <h1>How This Site<br>Is Built<span>.</span></h1>
+      <p class="case-lead">
+        This portfolio is built from scratch in Astro and TypeScript. The hero runs a live Voronoi site-selection solver inspired by my Lahore-Kasur Basic Health Unit research. Move across the canvas below, click to pin new facilities, or snap the orange site to the minimax optimum.
+      </p>
+      <div class="case-actions">
+        <a class="case-cta" href="#voronoi-sandbox">Try the Voronoi solver <span aria-hidden="true">↓</span></a>
+        <a class="case-secondary" href="https://github.com/lolyup/ibrahim-portfolio" target="_blank" rel="noopener noreferrer">View site source on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="case-metrics-band">
+      <div class="wrap">
+        <div class="case-metrics-grid">
+          {metrics.map(item => (
+            <div class="case-metric">
+              <strong>{item.value}</strong>
+              <span class="case-metric-label">{item.label}</span>
+              <span class="case-metric-note">{item.note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="case-surface">
+      <div class="wrap">
+        <div class="wave-demo-band" id="voronoi-sandbox" aria-labelledby="voronoi-demo-title">
+          <div class="case-section-head">
+            <h2 id="voronoi-demo-title">Live Voronoi minimax sandbox<span>.</span></h2>
+            <p>Move to preview a candidate facility, click anywhere to pin extra sites, or snap straight to the position that minimizes worst-case travel distance.</p>
+          </div>
+
+          <div class="wave-stage">
+            <canvas id="voronoi-demo-canvas" aria-label="Interactive Voronoi site-selection and minimax distance solver"></canvas>
+            <span class="wave-readout" id="voronoi-readout" role="status" aria-live="polite">Initializing Voronoi solver...</span>
+          </div>
+
+          <div class="wave-controls">
+            <div class="wave-toggles">
+              <button type="button" class="db-action-btn" id="voronoi-solve">Snap to minimax optimum</button>
+              <div class="wave-group" role="group" aria-label="Baseline facility count">
+                <button type="button" class="db-tab" data-site-count="10" aria-pressed="false">10 sites</button>
+                <button type="button" class="db-tab active" data-site-count="16" aria-pressed="true">16 sites</button>
+                <button type="button" class="db-tab" data-site-count="26" aria-pressed="false">26 sites</button>
+              </div>
+              <div class="wave-group" role="group" aria-label="Overlay toggles">
+                <button type="button" class="db-tab active" id="voronoi-toggle-links" aria-pressed="true">Service links</button>
+                <button type="button" class="db-tab active" id="voronoi-toggle-worst" aria-pressed="true">Worst bottleneck</button>
+              </div>
+              <button type="button" class="db-reset-btn" id="voronoi-reset">New map</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="case-tradeoffs case-tradeoffs-top">
+          <h2>Key engineering decisions<span>.</span></h2>
+          <div class="tradeoff-grid">
+            {engineeringDecisions.map(item => (
+              <article class="tradeoff-card">
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div class="case-layers">
+          {stackLayers.map(layer => (
+            <article class="case-layer">
+              <div class="case-layer-meta">
+                <span>{layer.area}</span>
+                <code>{layer.stack}</code>
+              </div>
+              <div class="case-layer-body">
+                <h3>{layer.title}</h3>
+                <p>{layer.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <Footer />
+  </main>
+
+  <MobileBar />
+
+  <script>
+    import '../../scripts/interactions';
+    import '../../scripts/voronoi-sandbox';
+  </script>
+</BaseLayout>

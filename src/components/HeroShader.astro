@@ -1,0 +1,12 @@
+---
+import { profile } from '../data/portfolio';
+---
+
+<section class="hero wrap" aria-label="Introduction">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <h1><span class="name-first">{profile.firstName}</span><span class="name-last">{profile.lastName}<span class="name-stop">.</span></span></h1>
+    <p class="hero-tagline">{profile.tagline}</p>
+  </div>
+  <p class="hero-voronoi-meta" id="hero-voronoi-readout" aria-hidden="true">VORONOI SITE SOLVER</p>
+</section>

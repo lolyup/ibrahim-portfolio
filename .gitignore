@@ -1,0 +1,8 @@
+dist/
+.astro/
+node_modules/
+.firebase/
+.env*
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/

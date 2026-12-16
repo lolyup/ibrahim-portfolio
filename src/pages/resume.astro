@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { leadership, profile, projects, researchItems } from '../data/portfolio';
+---
+
+<BaseLayout
+  title={`${profile.name} | Resume`}
+  description="Printable resume for Ibrahim Haroon: A-Level student, applied research, leadership, commissions, and personal web projects."
+  themeColor="#e9e8e2"
+  colorScheme="light"
+  bodyClass="resume-page"
+>
+  <div class="resume-nav">
+    <a href="/" transition:name="brand-mark">Back to portfolio</a>
+    <button class="print-button" type="button" id="print-resume">Print / Save PDF</button>
+  </div>
+
+  <main class="resume">
+    <h1>{profile.name}</h1>
+    <p class="role">{profile.role}</p>
+    <a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+
+    <h2>Profile</h2>
+    <p class="summary">{profile.resumeSummary}</p>
+
+    <h2>Research</h2>
+    {researchItems.map(item => (
+      <article>
+        <header>
+          <h3>{item.title}</h3>
+          <span>{item.year}</span>
+        </header>
+        <p>{item.subtitle}</p>
+        <p>{item.authors} · {item.venue}</p>
+        <a
+          href={item.url}
+          target={item.external ? '_blank' : undefined}
+          rel={item.external ? 'noopener noreferrer' : undefined}
+        >
+          {item.ctaLabel ?? `Read paper on ${item.venue}`}
+        </a>
+      </article>
+    ))}
+
+    <h2>Leadership &amp; operations</h2>
+    {leadership.map(item => (
+      <article>
+        <header>
+          <h3>{item.role}, {item.organization}</h3>
+          {item.year && <span>{item.year}</span>}
+        </header>
+        <p>{item.description}</p>
+        {item.linkUrl && <a href={item.linkUrl}>{item.linkLabel}</a>}
+      </article>
+    ))}
+
+    <h2>Selected projects</h2>
+    {projects.filter(project => project.category !== 'research').map(project => (
+      <article>
+        <header>
+          <h3>{project.title}</h3>
+          {project.year && <span>{project.year}</span>}
+        </header>
+        <p>{project.resumeDescription}</p>
+        <div class="resume-links">
+          <a href={project.url} target={!project.internalLink ? '_blank' : undefined} rel={!project.internalLink ? 'noopener noreferrer' : undefined}>{project.resumeLinkLabel}</a>
+          {project.caseStudyUrl && <a href={project.caseStudyUrl}>{project.caseStudyLabel}</a>}
+        </div>
+      </article>
+    ))}
+  </main>
+
+  <p class="resume-note">Choose “Print / Save PDF” and select “Save as PDF” to keep a copy.</p>
+
+  <script>
+    import '../scripts/interactions';
+  </script>
+</BaseLayout>

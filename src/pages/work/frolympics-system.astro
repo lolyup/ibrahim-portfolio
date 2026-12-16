@@ -1,0 +1,238 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MobileBar from '../../components/MobileBar.astro';
+import { profile } from '../../data/portfolio';
+
+const metrics = [
+  { value: '~730', label: 'Participants recorded', note: '~699 sports players + 31 observers across cross-checked sheets and a separate roster' },
+  { value: '16', label: 'Limited-data sport rosters', note: 'Live QUERY(IMPORTRANGE) tabs excluding CNICs, phones, photos & proofs' },
+  { value: '1,100', label: 'Rush simulation entries', note: '4-desk local stress test · 0 lost' },
+  { value: '6 ms', label: 'Median local save', note: 'IndexedDB outbox benchmark before sync' }
+];
+
+const handoffSteps = [
+  {
+    step: 'Entry laptop',
+    title: 'Walk-in desk registers delegate',
+    detail: 'Staff enters details on froreg26.web.app. Each entry writes locally to IndexedDB first, then uploads to Firestore when online.'
+  },
+  {
+    step: 'Second laptop',
+    title: 'Live list updates via Firestore',
+    detail: 'Another desk watches the live registration list update automatically the moment Firestore receives the walk-in record.'
+  },
+  {
+    step: 'Google Sheets sync',
+    title: 'Background pull for staff review',
+    detail: 'Separately in the background, the registration workbook pulls walk-ins into staff review views and updates each sport roster.'
+  }
+];
+
+const layers = [
+  {
+    step: 'Intake & walk-in desk',
+    title: 'Multi-Source Intake & Offline-First Walk-In Desk',
+    stack: 'Google Forms · IndexedDB · Firebase Firestore',
+    body: 'Pre-event registrations came through separate forms (Private, School, Froebelian, and Observer) plus an external roster. For event-day walk-ins, I built froreg26.web.app with an IndexedDB local queue and Firestore live listeners. One laptop could keep saving entries if Wi-Fi dropped, a second laptop saw them show up live once Firestore received them, and each record carried a stable UUID so retries never created duplicates.'
+  },
+  {
+    step: 'Main workbook',
+    title: 'Main Registration Workbook & CONFIRM APPLICANTS Review View',
+    stack: 'Google Sheets · Google Apps Script · LockService',
+    body: 'The main Google Sheets workbook holds the raw form tabs, a separate Froebelian review tab, a REMOVED APPLICANTS ARCHIVE, and CONFIRM APPLICANTS as the main review view. Google Apps Script pulls in every stream, including walk-ins synced in the background, using stable record keys, LockService locks, delegation grouping, one-time confirmation emails, and WhatsApp proof-replacement rows. Mid-event, I moved 107 redundant school-form fields into an unused archive section without breaking older imports.'
+  },
+  {
+    step: 'Downstream rosters',
+    title: 'Limited-Data Sports Rosters & Check-In Staging',
+    stack: 'QUERY(IMPORTRANGE) · Named Ranges · PDF Staging',
+    body: 'Sports heads used a separate 16-tab workbook powered by QUERY(IMPORTRANGE). Each tab showed only Name, Delegation, Role, Institution, and Categories, leaving out CNICs, phone numbers, photos, and payment proofs. For check-in sheets, an Account-Office PDF export module reads from named ranges so inserting a column never breaks the counters.'
+  }
+];
+
+const tradeoffs = [
+  {
+    title: 'IndexedDB-first kept the walk-in desk moving',
+    detail: 'Writing straight to Google Sheets from a busy desk stalls whenever venue Wi-Fi drops. Saving to IndexedDB on the laptop first kept desk saves at a 6 ms median in local tests. Background sync then pushed entries to Firestore and only cleared the local copy after the server confirmed it.'
+  },
+  {
+    title: 'Limited-data sports rosters for 16 sports',
+    detail: 'In the main workbook, I hid the older intake and internal columns so staff only had to look at the CONFIRM APPLICANTS review view. Sports heads got a separate QUERY(IMPORTRANGE) workbook with names, delegations, and categories, leaving out CNICs, phone numbers, photos, and payment proofs.'
+  },
+  {
+    title: 'Stress-testing durability before event day',
+    detail: 'Before the event, I ran a 1,100-entry local rush test across four simulated desks with 64 forced network errors and 33 dropped acknowledgements. Every entry synced with zero loss. During the event, frolympics26.web.app got 6,264 page views, and registrations totaled about 699 sports players and 31 observers.'
+  }
+];
+---
+
+<BaseLayout
+  title={`Frolympics ’26 Registration System | ${profile.name}`}
+  description="How I replaced paper shoebox registrations with an offline walk-in desk, a Google Sheets review workbook, and limited-data sport rosters."
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Header />
+
+  <main id="main" class="case-main">
+    <section class="case-hero wrap">
+      <a class="case-back" href="/#work"><span aria-hidden="true">←</span> Back to selected work</a>
+      <h1>Frolympics ’26<br>Registration System<span>.</span></h1>
+      <p class="case-lead">
+        On event day, one laptop registered walk-ins while another watched the live list. If Wi‑Fi dropped, the entry desk could keep going: each registration was saved on the device and uploaded when the connection returned. Behind the scenes, Google Sheets pulled in those entries for staff review, while sports heads got a roster for each sport.
+      </p>
+      <p class="case-context">
+        Before this, school event registrations sat on loose paper sheets in shoeboxes. As Director General of Registration, I replaced that setup with an offline walk-in desk, a central review workbook, and separate rosters for 16 sports. The final count came to about 699 sports players and 31 observers, including players from a separate roster.
+      </p>
+      <div class="case-actions">
+        <a class="case-cta" href="https://frolympics26.web.app/" target="_blank" rel="noopener noreferrer">Visit public event site <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="case-metrics-band">
+      <div class="wrap">
+        <div class="case-metrics-grid">
+          {metrics.map(item => (
+            <div class="case-metric">
+              <strong>{item.value}</strong>
+              <span class="case-metric-label">{item.label}</span>
+              <span class="case-metric-note">{item.note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="case-surface">
+      <div class="wrap">
+        <div class="handoff-band" aria-labelledby="handoff-title">
+          <div class="case-section-head">
+            <h2 id="handoff-title">Event-day walk-in handoff<span>.</span></h2>
+            <p>How the desk worked on event day before anything hit a spreadsheet.</p>
+          </div>
+          <div class="handoff-grid">
+            {handoffSteps.map(item => (
+              <article class="handoff-card">
+                <span class="handoff-step">{item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div class="case-tradeoffs case-tradeoffs-top">
+          <h2>Key engineering decisions<span>.</span></h2>
+          <div class="tradeoff-grid">
+            {tradeoffs.map(item => (
+              <article class="tradeoff-card">
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div class="case-section-head case-arch-head">
+          <h2>Connected architecture<span>.</span></h2>
+          <p>How walk-in desks, online forms, the main review workbook, and limited-data sport rosters connect.</p>
+        </div>
+
+        <figure class="arch-diagram" aria-label="Three-layer Frolympics registration database architecture">
+          <div class="arch-col">
+            <span class="arch-tag">Intake &amp; walk-in desk</span>
+            <div class="arch-node arch-node-accent">
+              <strong>froreg26.web.app (Walk-In Handoff)</strong>
+              <span>Laptop 1 saves to IndexedDB → Firestore sync → Laptop 2 sees live list immediately</span>
+            </div>
+            <div class="arch-node">
+              <strong>Pre-Event Forms &amp; Separate Roster</strong>
+              <span>Private · School · Froebelian · Observer tracks</span>
+            </div>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">→</div>
+
+          <div class="arch-col">
+            <span class="arch-tag">Main registration workbook</span>
+            <div class="arch-node arch-node-core">
+              <strong>Google Sheets + Apps Script</strong>
+              <span>Background walk-in sync · LockService · Stable record keys</span>
+              <ul>
+                <li><strong>CONFIRM APPLICANTS</strong> main review view</li>
+                <li>Source tabs + separate Froebelian review tab</li>
+                <li>Idempotent email + WhatsApp proof actions &amp; archive</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">→</div>
+
+          <div class="arch-col">
+            <span class="arch-tag">Downstream outputs</span>
+            <div class="arch-node">
+              <strong>Limited-Data Sports Rosters</strong>
+              <span>16 sport tabs via QUERY(IMPORTRANGE) · Names &amp; categories only (excludes CNICs, phones, photos &amp; proofs)</span>
+            </div>
+            <div class="arch-node">
+              <strong>Account-Office Check-In PDFs</strong>
+              <span>Named-range anchors · Empty-export guards · Audit ledger</span>
+            </div>
+          </div>
+        </figure>
+
+        <section class="db-sandbox" id="db-sandbox" aria-labelledby="sandbox-title">
+          <div class="db-sandbox-head">
+            <div>
+              <span class="db-badge">Interactive Sandbox · Sample Data</span>
+              <h3 id="sandbox-title">Try the connected 3-database pipeline</h3>
+              <p>Tick <strong>Approve</strong> in <code>CONFIRM APPLICANTS</code> or simulate a walk-in handoff to watch entries flow into the limited-data Sports-Heads rosters and Account-Office check-in ledger.</p>
+            </div>
+            <div class="db-sandbox-controls">
+              <div class="db-counter-chip"><strong id="db-confirmed-count">3</strong> / <span id="db-total-count">5</span> confirmed</div>
+              <button type="button" class="db-action-btn" id="db-add-walkin">+ Simulate walk-in (froreg26)</button>
+              <button type="button" class="db-reset-btn" id="db-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="db-tabs" role="tablist" aria-label="Connected database views">
+            <button type="button" role="tab" class="db-tab active" data-db-tab="master" aria-selected="true">CONFIRM APPLICANTS (Review View)</button>
+            <button type="button" role="tab" class="db-tab" data-db-tab="sports" aria-selected="false">Limited-Data Sports Rosters</button>
+            <button type="button" role="tab" class="db-tab" data-db-tab="accounts" aria-selected="false">Account-Office Check-In</button>
+          </div>
+
+          <div id="db-panel" class="db-panel"></div>
+          <p class="db-status" id="db-status-line" role="status" aria-live="polite">Interactive walkthrough modeled on the Frolympics ’26 schema using sample records.</p>
+        </section>
+
+        <div class="case-layers">
+          {layers.map(layer => (
+            <article class="case-layer">
+              <div class="case-layer-meta">
+                <span>{layer.step}</span>
+                <code>{layer.stack}</code>
+              </div>
+              <div class="case-layer-body">
+                <h3>{layer.title}</h3>
+                <p>{layer.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <aside class="privacy-callout">
+          <strong>Privacy:</strong> The live workbooks and <code>froreg26.web.app</code> hold student identity records and payment proofs, so they are kept private; all interactive rows above use sample data.
+        </aside>
+      </div>
+    </section>
+
+    <Footer />
+  </main>
+
+  <MobileBar />
+
+  <script>
+    import '../../scripts/interactions';
+    import '../../scripts/frolympics-demo';
+  </script>
+</BaseLayout>

@@ -1,0 +1,261 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MobileBar from '../../components/MobileBar.astro';
+import { profile } from '../../data/portfolio';
+import { corpusData } from '../../data/drama-corpus';
+
+const metrics = [
+  { value: '529.5 hrs', label: 'Recorded broadcast audio', note: '817 audio units across 44 Pakistani Urdu television dramas' },
+  { value: '2.65M', label: 'Aligned Urdu words', note: '2,646,713 word positions forced-aligned with MMS-300M' },
+  { value: '23,567', label: 'Retained topic windows', note: '12 coded dialogue topics from 26,055 nonoverlapping 100-word cores' },
+  { value: '50 yrs', label: 'Longitudinal broadcast span', note: '1974 PTV serials through 2024 private-channel dramas' },
+  { value: '45.69%', label: 'Peak female-presenting share', note: 'In 2008-2017 private serials, up from 30.47% in 1974-1989 PTV' },
+  { value: '1,200', label: 'Blinded human audit checks', note: '100 passages (25 per era) coded independently by 2 Urdu readers' }
+];
+---
+
+<BaseLayout
+  title={`Pakistani TV Drama Corpus (1974-2024) | ${profile.name}`}
+  description="Interactive data explorer for Voices and topics in Pakistani television drama, 1974-2024: 44 dramas, 817 recordings, roster sensitivity, and paired human audit."
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Header />
+
+  <main id="main" class="case-main">
+    <section class="case-hero wrap">
+      <a class="case-back" href="/#research"><span aria-hidden="true">←</span> Back to research</a>
+      <h1>Voices &amp; Topics in<br>Pakistani TV Drama<span>.</span></h1>
+      <p class="case-lead">
+        Interactive companion to my longitudinal study of 44 Pakistani television serials (817 audio units, ~529.5 hours, 2.65 million aligned Urdu words). Test how dropping early titles changes the acoustic benchmark, inspect every drama from 1974 to 2024, and compare model topic labels against two blinded Urdu auditors.
+      </p>
+      <div class="case-actions">
+        <a class="case-cta" href="#drama-timeline">Explore the 44 dramas <span aria-hidden="true">↓</span></a>
+        <a class="case-secondary" href="https://github.com/lolyup/pakistani-drama-corpus" target="_blank" rel="noopener noreferrer">View pipeline &amp; data repo <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="case-metrics-band">
+      <div class="wrap">
+        <div class="case-metrics-grid case-metrics-grid-6">
+          {metrics.map(item => (
+            <div class="case-metric">
+              <strong>{item.value}</strong>
+              <span class="case-metric-label">{item.label}</span>
+              <span class="case-metric-note">{item.note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="case-surface" id="corpus-explorer-root">
+      <div class="wrap corpus-stack">
+
+        <!-- MODULE 1 (TOP): 44-DRAMA TIMELINE SCATTER -->
+        <section class="corpus-module" id="drama-timeline" aria-labelledby="timeline-title">
+          <div class="case-section-head">
+            <h2 id="timeline-title">All 44 dramas across 50 years<span>.</span></h2>
+            <p>Each dot is one serial plotted by premiere year, with dashed lines showing each era's average. Pick a metric or click any drama to inspect its voice balance and top dialogue topics.</p>
+          </div>
+
+          <div class="timeline-toolbar">
+            <div class="timeline-field">
+              <label for="timeline-metric-select">Metric:</label>
+              <select id="timeline-metric-select" class="corpus-select">
+                <option value="qcFemalePct" selected>Female-presenting speaking share (%)</option>
+                <option value="femaleMinHr">Female-presenting minutes per recorded hour</option>
+                <option value="marriageMinusEmp">Marriage vs. work balance (positive = more marriage)</option>
+                <option value="speechCoveragePct">Detected speech density (%)</option>
+                {corpusData.topics.map(t => (
+                  <option value={t.code}>Topic: {t.label} (%)</option>
+                ))}
+              </select>
+            </div>
+            <div class="timeline-field">
+              <label for="timeline-drama-select">Inspect drama:</label>
+              <select id="timeline-drama-select" class="corpus-select">
+                {corpusData.dramas.map(d => (
+                  <option value={d.id} selected={d.id === 'dhoop_kinare'}>{d.title} ({d.year})</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="corpus-chart-frame" id="timeline-svg"></div>
+          <article class="drama-inspector-card" id="drama-inspector-card" aria-live="polite"></article>
+        </section>
+
+        <!-- MODULE 2: LIVE ROSTER SENSITIVITY SANDBOX -->
+        <section class="corpus-module" id="roster-sandbox" aria-labelledby="roster-title">
+          <div class="case-section-head">
+            <h2 id="roster-title">Test the title mix<span>.</span></h2>
+            <p>Four of the seven 1974-1989 PTV dramas were written by Haseena Moin, known for outspoken female leads. Toggle her titles (or any drama below) to see how much the early baseline depends on who is in the sample.</p>
+          </div>
+
+          <div class="corpus-controls-row">
+            <div class="corpus-control-group" role="group" aria-label="Roster restriction presets">
+              <button type="button" class="db-tab active" data-roster-preset="all" aria-pressed="true">All 44 dramas</button>
+              <button type="button" class="db-tab" data-roster-preset="no-moin" aria-pressed="false">Without 4 Haseena Moin titles</button>
+              <button type="button" class="db-tab" data-roster-preset="min-units" aria-pressed="false">&ge; 10 audio units</button>
+              <button type="button" class="db-tab" data-roster-preset="min-cov" aria-pressed="false">&ge; 80% topic coverage</button>
+            </div>
+            <div class="corpus-control-group" role="group" aria-label="Displayed metric">
+              <button type="button" class="db-tab active" data-roster-metric="qcFemalePct" aria-pressed="true">Female speaking share %</button>
+              <button type="button" class="db-tab" data-roster-metric="femaleMinHr" aria-pressed="false">Female min / hr</button>
+              <button type="button" class="db-tab" data-roster-metric="marriageMinusEmp" aria-pressed="false">Marriage vs. work lean</button>
+              <button type="button" class="db-tab" data-roster-metric="speechCoveragePct" aria-pressed="false">Speech density %</button>
+            </div>
+          </div>
+
+          <p class="corpus-status-line" id="roster-status" role="status" aria-live="polite">Loading 44 dramas...</p>
+
+          <div class="corpus-chart-frame" id="roster-svg"></div>
+          <div class="corpus-era-cards" id="roster-era-cards" style="margin-top:1.15rem"></div>
+
+          <details class="roster-drawer" open>
+            <summary>Toggle individual titles across all 44 dramas</summary>
+            <div class="roster-drama-grid" id="roster-drama-grid"></div>
+          </details>
+        </section>
+
+        <!-- MODULE 3: MARRIAGE VS EMPLOYMENT -->
+        <section class="corpus-module" id="topic-audit" aria-labelledby="audit-title">
+          <div class="case-section-head">
+            <h2 id="audit-title">Marriage overtakes employment<span>.</span></h2>
+            <p>Share of dialogue passages discussing marriage arrangements versus jobs and working life across 23,567 coded windows.</p>
+          </div>
+
+          <div class="corpus-controls-row">
+            <div class="corpus-legend">
+              <span><i style="background:#f36b40"></i> Marriage arrangements</span>
+              <span><i style="background:#246878"></i> Employment / working life</span>
+            </div>
+          </div>
+
+          <div class="audit-layout-grid">
+            <div class="audit-main-col">
+              <div class="corpus-chart-frame" id="audit-svg"></div>
+              <p class="corpus-note" id="audit-source-note"></p>
+            </div>
+            <aside class="cultural-side-note" aria-label="Cultural context">
+              <h3>Why this shift matters in Pakistan</h3>
+              <p>
+                Prime-time Urdu serials have spent five decades as one of Pakistan's most widely shared public spaces for negotiating family authority, women's careers, and marriage norms. Because television shapes and reflects what households argue about, tracking this shift empirically matters more than relying on nostalgia.
+              </p>
+              <p>
+                The data complicates the simple story of a PTV golden age followed by decline. Private-channel dramas actually gave female-presenting voices a higher share of speaking time (peaking at 45.69% in 2008-2017 alongside Urdu digest adaptations such as <em>Humsafar</em> and <em>Zindagi Gulzar Hai</em> and social-issue serials like <em>Udaari</em>), yet explicit dialogue tilted away from working life toward marriage arrangements.
+              </p>
+              <p class="side-note-caveat">
+                Television dialogue does not measure Pakistani society directly, but it records which conflicts commercial and state broadcasters chose to keep at the center of everyday conversation.
+              </p>
+            </aside>
+          </div>
+
+          <div class="audit-kpis-strip">
+            <div><strong>1 of 7 &rarr; 9 of 11</strong><span>Dramas where marriage exceeds work (earliest vs latest era)</span></div>
+            <div><strong>2 Urdu readers</strong><span>Independently audited 100 blinded passages and saw the same reversal</span></div>
+            <div><strong>83.3%</strong><span>Raw agreement across all 1,200 paired human topic checks</span></div>
+            <div><strong>Stronger on marriage</strong><span>Human agreement was much clearer on marriage (&kappa; 0.54) than work (&kappa; 0.25)</span></div>
+          </div>
+        </section>
+
+        <!-- MODULE 4: ATTRIBUTION + VERIFIED BOX 1 EXCERPTS -->
+        <section class="corpus-module" id="attribution-and-pipeline" aria-labelledby="attr-title">
+          <div class="case-section-head">
+            <h2 id="attr-title">Who speaks about what, and what stays unattributable<span>.</span></h2>
+            <p>Roughly half of positive topic evidence sets involve multiple speakers, uncertain voice presentation, or unresolved timing alignment. Keeping those cases in the denominator shows the ceiling of voice attribution.</p>
+          </div>
+
+          <div class="corpus-controls-row">
+            <div class="corpus-control-group" role="group" aria-label="Era for voice attribution">
+              {corpusData.eras.map(e => (
+                <button
+                  type="button"
+                  class={`db-tab ${e.id === 4 ? 'active' : ''}`}
+                  data-attr-era={e.id}
+                  aria-pressed={e.id === 4 ? 'true' : 'false'}
+                >
+                  {e.label}
+                </button>
+              ))}
+            </div>
+            <div class="corpus-legend">
+              <span><i style="background:#9e4770"></i> Female-presenting</span>
+              <span><i style="background:#2e6985"></i> Male-presenting</span>
+              <span><i style="background:#c2c1b9"></i> Multi / uncertain / unresolved</span>
+            </div>
+          </div>
+
+          <p class="corpus-note" id="attr-summary"></p>
+          <div class="attr-bars" id="attr-bars"></div>
+
+          <div class="box-stepper-wrap" id="audio-pipeline-demo">
+            <div class="case-section-head">
+              <h3>Hear speaker diarization &amp; word alignment live<span>.</span></h3>
+              <p>This is an example of diarization and forced alignment, where voices are separated into distinct speaker tracks and every word is pinned to an exact timestamp. In practice, it works a bit like synced Spotify lyrics, except run automatically across 529.5 hours of archival television. Press play or click any Urdu word below to jump straight to that millisecond.</p>
+            </div>
+            <div class="corpus-control-group" role="group" aria-label="Select audio clip">
+              <button type="button" class="db-tab active" data-audio-clip="CLIP_07" aria-pressed="true">Clip 1: Clean turn-taking (2 speakers)</button>
+              <button type="button" class="db-tab" data-audio-clip="CLIP_08" aria-pressed="false">Clip 2: Overlapping speech</button>
+            </div>
+            <div class="audio-lab-card" id="audio-lab-card">
+              <div class="audio-lab-top">
+                <button type="button" class="audio-icon-btn" id="audio-play-btn" aria-label="Play audio clip" aria-pressed="false">
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 19,12 8,19" /></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                </button>
+                <div class="audio-top-meta">
+                  <span class="audio-time-readout" id="audio-time-readout">00.00 s / 20.00 s</span>
+                  <span class="audio-word-readout" id="audio-word-readout">Press play or tap any Urdu word below</span>
+                </div>
+              </div>
+              <p class="audio-clip-desc" id="audio-clip-desc"></p>
+              <div class="audio-timeline-wrap" id="audio-timeline-wrap" role="slider" aria-label="Audio diarization timeline" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" tabindex="0">
+                <div class="audio-lanes" id="audio-lanes"></div>
+              </div>
+              <div class="audio-legend-row">
+                <span><i style="background:#246878"></i> Speaker A</span>
+                <span><i style="background:#9e4770"></i> Speaker B</span>
+                <span><i style="background:#f36b40"></i> Overlapping speech (both active)</span>
+              </div>
+              <div class="audio-words-wrap" id="audio-words-wrap" dir="rtl" lang="ur"></div>
+              <audio id="corpus-audio-el" preload="none"></audio>
+            </div>
+          </div>
+
+          <div class="box-stepper-wrap" id="dialogue-excerpts">
+            <div class="case-section-head">
+              <h3>Trace two Urdu dialogue excerpts<span>.</span></h3>
+              <p>Two scope-cleared examples from Box 1 of the manuscript showing the chain from raw Urdu ASR to forced timing, speaker clustering, and topic coding.</p>
+            </div>
+            <div class="corpus-control-group" role="group" aria-label="Select dialogue excerpt">
+              <button type="button" class="db-tab active" data-box-example="A" aria-pressed="true">A. Dhoop Kinare (1987 · Work)</button>
+              <button type="button" class="db-tab" data-box-example="B" aria-pressed="false">B. Chupke Chupke (2021 · Marriage)</button>
+            </div>
+            <div class="box-example-card" id="box-example-display"></div>
+          </div>
+        </section>
+
+        <!-- CREDITS & SCOPE NOTE -->
+        <section class="corpus-credits">
+          <p>
+            <strong>Author:</strong> Muhammad Ibrahim Haroon. <strong>Independent paired auditors:</strong> Hamdan Akif Bhatti and Muhammad Taha Bajwa.
+            All figures on this page are computed directly in the browser from the frozen V16 corpus aggregates. Voice categories reflect estimated acoustic presentation rather than actor identity, and no copyrighted broadcast audio or full transcripts are hosted here.
+          </p>
+        </section>
+
+      </div>
+    </section>
+
+    <Footer />
+  </main>
+
+  <MobileBar />
+
+  <script>
+    import '../../scripts/interactions';
+    import '../../scripts/drama-corpus-explorer';
+  </script>
+</BaseLayout>

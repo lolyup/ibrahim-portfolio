@@ -1,0 +1,35 @@
+---
+import { profile } from '../data/portfolio';
+const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}`;
+---
+
+<footer class="contact-section" id="contact">
+  <div class="wrap">
+    <div class="contact-heading">
+      <h2>Get in touch<span>.</span></h2>
+      <a
+        class="contact-button"
+        href={gmailUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`Compose email to ${profile.name} in Gmail`}
+        title="Compose email in Gmail"
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="4" y="7" width="24" height="18" rx="2" />
+          <path d="m5 9 11 8L27 9" />
+        </svg>
+      </a>
+    </div>
+    <div class="contact-email-row">
+      <a class="email-link" href={`mailto:${profile.email}`} data-copy-email={profile.email}>{profile.email}</a>
+      <button type="button" class="copy-email-btn" data-copy-email={profile.email}>Copy email</button>
+      <a class="copy-email-btn" href="https://github.com/lolyup" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <span class="copy-email-status" id="copy-email-status" role="status" aria-live="polite"></span>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> {profile.name}</span>
+      <a href="#">Back to top</a>
+    </div>
+  </div>
+</footer>
