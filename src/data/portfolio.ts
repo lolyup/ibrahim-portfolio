@@ -225,6 +225,8 @@ export const projects: ProjectItem[] = [
     categoryLabel: 'Systems Tool & Empirical Benchmark',
     year: '2026',
     url: 'https://github.com/lolyup/zed-dual-agent',
+    caseStudyUrl: '/work/zed-dual-agent',
+    caseStudyLabel: 'Explore 6-PR benchmark & IPC notes',
     featuredDefault: true,
     toplineLeft: 'Windows IPC · Multi-Agent Eval',
     toplineRight: '2026',

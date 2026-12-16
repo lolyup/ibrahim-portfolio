@@ -1,0 +1,262 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import MobileBar from '../../components/MobileBar.astro';
+import { profile } from '../../data/portfolio';
+import { benchmarkMeta, benchmarkRuns } from '../../data/zed-benchmark';
+
+const metrics = [
+  {
+    value: '6 / 6',
+    label: 'Codex solo & Dual-agent pass',
+    note: 'Exact two-sided McNemar p = 1.0 vs. agy-solo (5 / 6); codex-solo hit the 100% ceiling on its own'
+  },
+  {
+    value: '3.09×',
+    label: 'Uncached token overhead',
+    note: '885,772 vs. 286,796 uncached tokens across the 5 complete non-timeout pairs (7 delegations)'
+  },
+  {
+    value: '42 / 42',
+    label: 'Mock-CLI IPC tests',
+    note: 'Zero-quota integration suite exercising Windows Named Pipes, stderr draining, mutex recovery, and read-only checks'
+  },
+  {
+    value: '0 / 18',
+    label: 'Web leaks & venv drift',
+    note: 'Stripped git history (1 past release tag), blocked web tools, and checked pip freeze before/after every run'
+  }
+];
+
+const bugPostmortems = [
+  {
+    step: 'IPC Deadlock',
+    stack: 'PowerShell 5.1 · .NET BaseStream.CopyToAsync',
+    title: 'Background stderr reader failed silently and risked pipe deadlock',
+    body: 'My first worker tried draining agy.exe stderr inside [Task]::Run([Action]{ ... }). PowerShell 5.1 scriptblocks cannot execute on a raw .NET thread-pool thread ("There is no Runspace available"), leaving .agy-debug.log at 0 bytes and letting noisy stderr fill the OS pipe buffer. Moving the drain directly to .NET BaseStream.CopyToAsync fixed it and passed a >12 KB stderr stress test.'
+  },
+  {
+    step: 'Disconnect Recovery',
+    stack: 'Local\\Codex-Agy-Alive Mutex · prompt_hash',
+    title: 'Cancelled turns desynced the Named Pipe and spawned duplicate workers',
+    body: 'If Codex timed out and killed ask-agy.ps1 mid-turn, agy.exe kept streaming tokens. The next call saw a ping timeout, assumed the daemon was dead, and launched a second worker fighting over the same pipe. Adding a named alive mutex, draining unread events until the result packet, stamping .agy-last-response.md with prompt_hash, and returning exit 4 while a turn drains stopped duplicate daemons.'
+  },
+  {
+    step: 'Win32 Handles & Leaks',
+    stack: 'CreateProcessW (bInheritHandles=false) · Git Tag Strip',
+    title: 'Process.Start leaked pipe handles and raw git clones leaked answers',
+    body: 'Launching agy-worker.ps1 via .NET Process.Start(UseShellExecute=false) inherited the parent caller’s stdout/stderr handles so benchmark subshells hung waiting for EOF. Switching to Win32 CreateProcessW with bInheritHandles = false solved the hang. On the eval harness, keeping only the closest past release tag prevented fix-commit leaks without breaking hatch-vcs and setuptools-scm editable installs.'
+  },
+  {
+    step: 'Read-Only Enforcement',
+    stack: 'strict-readonly.json · SHA-256 Workspace Snapshot',
+    title: 'Headless --mode default still allowed file creation via global config',
+    body: 'Testing against real agy.exe showed global allow rules in ~/.gemini/config/config.json let write_file create files even under --mode default. For hard blocking (-StrictReadOnly), I switched to --settings strict-readonly.json denying write_file(*), command(*), execute_url(*), download_url(*), and mcp(*), while fast advisory calls (-ReadOnly) stay warm and verify zero mutations via before/after SHA-256 hashes (exit 3 on change).'
+  },
+  {
+    step: 'Windows Path Fidelity',
+    stack: 'Get-Item FullName · Git-Root Hashing · Stdin Pipe',
+    title: '8.3 short paths hashed to different Named Pipes for the same repo',
+    body: 'Windows $env:TEMP returned 8.3 short names while Get-Location returned full paths, producing two different SHA-256 pipe names for one folder. Early .bat argument parsing also broke on spaces, apostrophes, and 32 KB prompt limits. Normalizing via (Get-Item).FullName + git rev-parse --show-toplevel and passing prompts over stdin or -PromptFile fixed both.'
+  }
+];
+---
+
+<BaseLayout
+  title={`zed-dual-agent | ${profile.name}`}
+  description="Persistent Windows Named-Pipe IPC daemon linking Codex and Antigravity inside Zed, and a leak-free 3-arm benchmark across 6 late-2026 Python PRs."
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Header />
+
+  <main id="main" class="case-main">
+    <section class="case-hero wrap">
+      <a class="case-back" href="/#work"><span aria-hidden="true">←</span> Back to selected work</a>
+      <h1>zed-dual-agent<span>.</span></h1>
+      <p class="case-lead">
+        A persistent Windows Named-Pipe daemon linking OpenAI Codex and Google Antigravity inside Zed so I could stop eating 30-second CLI cold starts or copy-pasting diffs. Then I built a leak-free 3-arm harness across 6 late-2026 Python PRs to test whether forcing two models actually beats one.
+      </p>
+      <p class="case-context">
+        Short answer: Codex solo already hit 6/6 (100%) on these scoped bugs. Mandatory two-model review tied 6/6 at 3.09× the uncached token cost while avoiding Antigravity solo’s larger edits (28.8 vs. 91.8 avg diff lines) and one timeout failure on urllib3 #5344.
+      </p>
+      <div class="case-actions">
+        <a class="case-cta" href={benchmarkMeta.repoUrl} target="_blank" rel="noopener noreferrer">View repo &amp; code on GitHub <span aria-hidden="true">↗</span></a>
+        <a class="case-secondary" href="#zed-benchmark">Explore 6-PR benchmark <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="case-metrics-band">
+      <div class="wrap">
+        <div class="case-metrics-grid">
+          {metrics.map(item => (
+            <div class="case-metric">
+              <strong class="zed-num">{item.value}</strong>
+              <span class="case-metric-label">{item.label}</span>
+              <span class="case-metric-note">{item.note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="case-surface">
+      <div class="wrap">
+        <section class="zed-bench-module" id="zed-benchmark" aria-labelledby="zed-bench-title">
+          <div class="case-section-head">
+            <h2 id="zed-bench-title">6-PR benchmark explorer<span>.</span></h2>
+            <p>All 18 runs from <code>combined-6tasks-20261213.json</code> (Nov–Dec 2026 Python PRs, <code>-ForceCouncil</code>, randomized arm order, seed <code>20261213</code>).</p>
+          </div>
+
+          <div class="corpus-controls-row">
+            <div class="corpus-control-group" role="group" aria-label="Benchmark metric">
+              <button type="button" class="db-tab active" data-zed-metric="tokens" aria-pressed="true">Uncached tokens</button>
+              <button type="button" class="db-tab" data-zed-metric="lines" aria-pressed="false">Diff size (lines)</button>
+              <button type="button" class="db-tab" data-zed-metric="seconds" aria-pressed="false">Wall time (s)</button>
+            </div>
+            <div class="corpus-control-group" role="group" aria-label="Task difficulty tier">
+              <button type="button" class="db-tab active" data-zed-tier="all" aria-pressed="true">All 6 PRs</button>
+              <button type="button" class="db-tab" data-zed-tier="1-routine" aria-pressed="false">Tier 1 · Routine (3)</button>
+              <button type="button" class="db-tab" data-zed-tier="3-internals" aria-pressed="false">Tier 3 · Internals (3)</button>
+            </div>
+          </div>
+
+          <div class="corpus-legend zed-legend">
+            <span><i style="background:#246878"></i> codex-solo (gpt-6.2-sol high)</span>
+            <span><i style="background:#f36b40"></i> dual-agent (Codex + warm agy)</span>
+            <span><i style="background:#7a786e"></i> agy-solo (gemini-4-neon-high)</span>
+          </div>
+
+          <p class="corpus-status-line" id="zed-bench-status" role="status" aria-live="polite">Loading 18 runs...</p>
+
+          <div class="zed-summary-strip" id="zed-summary-strip"></div>
+          <div class="zed-chart-host" id="zed-chart-host"></div>
+          <article class="zed-task-inspector" id="zed-task-inspector" aria-live="polite"></article>
+
+          <p class="corpus-note">
+            <strong>Ceiling &amp; timing note:</strong> Because <code>codex-solo</code> hit 6/6 on its own, no multi-agent wrapper could beat it on pass rate here. <code>codex-solo</code> also finished faster than <code>dual-agent</code> on 3 of the 5 non-timeout tasks (96.6s vs. 140.1s, 341.1s vs. 402.1s, 452.1s vs. 513.5s), so the small 6-task median gap (311.0s vs. 330.2s) is noise, not a speedup. When a process hits the 600s timeout before emitting its final usage packet, its token total is omitted rather than estimated.
+          </p>
+
+          <details class="roster-drawer zed-table-drawer">
+            <summary>Inspect all 18 raw runs (accessible data table)</summary>
+            <div class="db-table-wrap zed-table-wrap">
+              <table class="db-table zed-num">
+                <caption class="zed-sr-caption">All 18 benchmark runs across 6 Python PRs and 3 arms from combined-6tasks-20261213.json</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">PR</th>
+                    <th scope="col">Tier</th>
+                    <th scope="col">Arm</th>
+                    <th scope="col">Result</th>
+                    <th scope="col">Time (s)</th>
+                    <th scope="col">Diff (lines)</th>
+                    <th scope="col">Uncached tok</th>
+                    <th scope="col">Delegations</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {benchmarkRuns.map(r => (
+                    <tr class={r.fullPass ? 'row-confirmed' : 'row-pending'}>
+                      <th scope="row"><code>{r.repo}</code></th>
+                      <td>{r.tierLabel}</td>
+                      <td><code>{r.arm}</code></td>
+                      <td>{r.fullPass ? (r.timedOut ? 'PASS (600s)' : 'PASS') : 'FAIL (600s)'}</td>
+                      <td>{r.seconds.toFixed(1)}</td>
+                      <td>{r.linesChanged}</td>
+                      <td>{r.partialTokens && r.uncachedTokens === 0 ? '—*' : `${r.uncachedTokens.toLocaleString('en-US')}${r.partialTokens ? '*' : ''}`}</td>
+                      <td>{r.delegations}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+
+        <div class="case-section-head case-arch-head zed-arch-head">
+          <h2>Named-Pipe IPC architecture<span>.</span></h2>
+          <p>How Zed, Codex ACP, the persistent PowerShell worker, and unmodified <code>agy.exe</code> talk locally with zero OAuth proxies.</p>
+        </div>
+
+        <figure class="arch-diagram" aria-label="Windows Named-Pipe architecture linking Codex in Zed with a persistent Antigravity worker">
+          <div class="arch-col">
+            <span class="arch-tag">Zed editor &amp; client</span>
+            <div class="arch-node arch-node-accent">
+              <strong>Codex ACP Thread + ask-agy.ps1</strong>
+              <span>Normalizes subfolders to Git root, reads stdin/-PromptFile, streams progress to .agent-live.log</span>
+            </div>
+            <div class="arch-node">
+              <strong>Optional Prewarmer</strong>
+              <span>warm-projects.ps1 via wscript.exe keeps up to 3 active repos warm with 0 model calls</span>
+            </div>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">→</div>
+
+          <div class="arch-col">
+            <span class="arch-tag">Local IPC host</span>
+            <div class="arch-node arch-node-core">
+              <strong>agy-worker.ps1 (Named Pipe)</strong>
+              <span>CodexAgyWorker-&lt;sha256&gt; · Win32 CreateProcessW (bInheritHandles=false)</span>
+              <ul>
+                <li>Holds 1 duplex <code>agy.exe stream-json</code> child per repo</li>
+                <li><code>CopyToAsync</code> stderr drain + <code>Local\Codex-Agy-Alive</code> mutex</li>
+                <li>Logs <code>.agy-usage.jsonl</code> &amp; <code>prompt_hash</code> recovery file</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="arch-arrow" aria-hidden="true">→</div>
+
+          <div class="arch-col">
+            <span class="arch-tag">Guards &amp; harness</span>
+            <div class="arch-node">
+              <strong>Read-Only Modes</strong>
+              <span>Warm SHA-256 workspace snapshot (exit 3) or strict-readonly.json permissions.deny</span>
+            </div>
+            <div class="arch-node">
+              <strong>Verification</strong>
+              <span>42/42 mock-CLI pipe tests (0 quota) + 3-arm leak-free Python PR eval harness</span>
+            </div>
+          </div>
+        </figure>
+
+        <div class="case-section-head zed-bugs-head">
+          <h2>Five Windows &amp; CLI bugs hit and fixed<span>.</span></h2>
+          <p>Most of the actual engineering came from debugging real Windows process, pipe, and permission edge cases.</p>
+        </div>
+
+        <div class="case-layers zed-layers-tight">
+          {bugPostmortems.map(bug => (
+            <article class="case-layer">
+              <div class="case-layer-meta">
+                <span>{bug.step}</span>
+                <code>{bug.stack}</code>
+              </div>
+              <div class="case-layer-body">
+                <h3>{bug.title}</h3>
+                <p>{bug.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <aside class="privacy-callout zed-source-callout">
+          <strong>Full source &amp; raw data:</strong> Read the implementation, 42-test mock suite, and full report directly on GitHub:
+          <a href={benchmarkMeta.repoUrl} target="_blank" rel="noopener noreferrer">github.com/lolyup/zed-dual-agent</a> ·
+          <a href={benchmarkMeta.resultsUrl} target="_blank" rel="noopener noreferrer">eval/RESULTS.md</a> ·
+          <a href={benchmarkMeta.rawJsonUrl} target="_blank" rel="noopener noreferrer">combined-6tasks-20261213.json</a>.
+        </aside>
+      </div>
+    </section>
+
+    <Footer />
+  </main>
+
+  <MobileBar />
+
+  <script>
+    import '../../scripts/interactions';
+    import '../../scripts/zed-benchmark-explorer';
+  </script>
+</BaseLayout>
